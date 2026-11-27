@@ -106,7 +106,7 @@ cd edutrack-student-management-system
 
 ## Report a Bug
 
-Found a problem or have a suggestion? Please open an issue in the **Issues** tab of this repository and include:
+Found a problem or have a suggestion. Please open an issue in the **Issues** tab of this repository and include:
 
 - What you were doing (steps to reproduce)
 - What you expected to happen
