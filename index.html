@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EduTrack – Student Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div id="logoBox" onclick="logoInput.click()">
+    <img id="logoImg" alt="Institute Logo" style="display:none;">
+    <div id="logoPlaceholder">Click to<br>Upload Logo</div>
+  </div>
+
+  <input type="file" id="logoInput" hidden accept="image/*">
+
+  <div id="headerText">
+    <h1 id="instName" contenteditable="true">Institute Name</h1>
+    <p id="instDesc" contenteditable="true">Institute description or tagline</p>
+  </div>
+
+  <div class="header-badge">
+    <span>EduTrack – Student Management System</span>
+  </div>
+</header>
+
+<nav>
+  <button onclick="show('home')">Home</button>
+  <button onclick="show('course')">Course Management</button>
+  <button onclick="show('attendance')">Attendance</button>
+  <button onclick="openFees()">Fee Management</button>
+</nav>
+
+<div class="container">
+
+  <div class="hero-grid">
+    <div class="hero-card">
+      <h2>Student Dashboard</h2>
+      <p>
+        Manage students, courses, attendance, and fee payments in one interface.
+      </p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Total Courses</h3>
+      <strong id="totalCourses">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <h3>Total Students</h3>
+      <strong id="totalStudents">0</strong>
+    </div>
+
+    <div class="stat-card">
+      <h3>Selected Course</h3>
+      <strong id="selectedCourse">0</strong>
+    </div>
+  </div>
+
+  <section id="home" class="active">
+    <div class="panel">
+      <div class="section-title">Add / Edit Student</div>
+      <div id="msg" class="success"></div>
+
+      <form onsubmit="saveStudent(event)">
+        <input type="hidden" id="editIndex">
+
+        <div class="form-grid">
+          <div class="field">
+            <label>Student Name</label>
+            <input id="name" placeholder="Enter student name" required>
+          </div>
+
+          <div class="field">
+            <label>Roll Number</label>
+            <input id="roll" placeholder="Enter roll number" required>
+          </div>
+
+          <div class="field">
+            <label>Department</label>
+            <input id="dept" placeholder="Enter department" required>
+          </div>
+
+          <div class="field">
+            <label>Select Course</label>
+            <select id="courseSelect" required></select>
+          </div>
+
+          <div class="field">
+            <label>Email Address</label>
+            <input id="email" type="email" placeholder="Enter email" required>
+          </div>
+
+          <div class="field">
+            <label>Phone Number</label>
+            <input id="phone" placeholder="Enter phone number" required>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn add" type="submit">Save Student</button>
+            <button class="btn secondary-btn" type="reset" onclick="clearEdit()">Reset Form</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section id="course">
+    <div class="panel">
+      <div class="section-title" id="courseTitle">Course Management</div>
+
+      <div class="toolbar">
+        <div class="field">
+          <label>Add New Course</label>
+          <input id="newCourse" placeholder="Enter new course name">
+        </div>
+
+        <div class="inline-actions">
+          <button class="btn add" onclick="addCourse()">Add Course</button>
+        </div>
+      </div>
+
+      <div id="courseButtons" style="margin-bottom:16px;"></div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <span>Active Course</span>
+          <strong id="activeCourseCard">Not Selected</strong>
+        </div>
+        <div class="info-card">
+          <span>Total Students in Course</span>
+          <strong id="countCard">0</strong>
+        </div>
+        <div class="info-card">
+          <span>Quick Search</span>
+          <input id="searchBox" placeholder="Search by name or roll" onkeyup="searchStudent()">
+        </div>
+      </div>
+
+      <div class="table-box">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Roll</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Phone</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="courseTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="inline-actions" style="margin-top:18px;">
+        <button class="btn add" onclick="exportStudents()">Export Basic CSV</button>
+        <button class="btn add" onclick="exportStudentsFull()">Export Full Details</button>
+        <button class="btn secondary-btn" onclick="goAttendance()">Mark Attendance</button>
+        <button class="btn secondary-btn" onclick="openFees(currentCourse)">Open Fees</button>
+        <button class="btn del" onclick="deleteCourse()">Delete Course</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="attendance">
+    <div class="panel">
+      <div class="section-title" id="attTitle">Attendance</div>
+      <div class="info-grid">
+        <div class="info-card">
+          <span>Attendance Summary</span>
+          <strong id="summary">Present: 0 | Absent: 0</strong>
+        </div>
+        <div class="info-card">
+          <span>Course</span>
+          <strong id="attendanceCourseName">Not Selected</strong>
+        </div>
+        <div class="info-card">
+          <span>Total Students</span>
+          <strong id="attendanceStudentCount">0</strong>
+        </div>
+      </div>
+
+      <div class="table-box">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll</th>
+                <th>Name</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="attTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="inline-actions" style="margin-top:18px;">
+        <button class="btn add" onclick="exportAttendance()">Export Attendance</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="fees">
+    <div class="panel">
+      <div class="section-title">Fee Management</div>
+      <div class="info-grid">
+        <div class="info-card">
+          <span>Total Fee</span>
+          <strong id="feeTotalCard">₹0</strong>
+        </div>
+        <div class="info-card">
+          <span>Total Paid</span>
+          <strong id="feePaidCard">₹0</strong>
+        </div>
+        <div class="info-card">
+          <span>Total Due</span>
+          <strong id="feeDueCard">₹0</strong>
+        </div>
+      </div>
+
+      <form onsubmit="saveFeePayment(event)">
+        <input type="hidden" id="feeEditIndex" value="">
+        <div class="form-grid">
+          <div class="field">
+            <label>Select Course</label>
+            <select id="feeCourse" onchange="onFeeCourseChange()" required></select>
+          </div>
+
+          <div class="field">
+            <label>Select Student</label>
+            <select id="feeStudent" onchange="onFeeStudentChange()" required>
+              <option value="">Select Student</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Total Fee (₹)</label>
+            <input type="number" id="feeTotal" min="0" placeholder="Enter total fee" required>
+          </div>
+
+          <div class="field">
+            <label>Amount Paid Now (₹)</label>
+            <input type="number" id="feeAmount" min="1" placeholder="Enter payment amount" required>
+          </div>
+
+          <div class="field">
+            <label>Payment Mode</label>
+            <select id="feeMode" required>
+              <option value="">Select Payment Mode</option>
+              <option>Cash</option>
+              <option>UPI</option>
+              <option>Card</option>
+              <option>Bank Transfer</option>
+              <option>Cheque</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Payment Date</label>
+            <input type="date" id="feeDate" required>
+          </div>
+
+          <div class="field">
+            <label>Receipt Number</label>
+            <input id="receiptNo" placeholder="Enter receipt number" required>
+          </div>
+
+          <div class="field full">
+            <label>Notes</label>
+            <textarea id="feeNotes" placeholder="Optional notes"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn add" type="submit">Save Payment</button>
+            <button class="btn secondary-btn" type="button" onclick="resetFeeForm()">Reset Fee Form</button>
+            <button class="btn secondary-btn" type="button" onclick="exportFees()">Export Fee Report</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Student Fee Summary</div>
+      <div class="info-grid">
+        <div class="info-card">
+          <span>Current Student</span>
+          <strong id="currentFeeStudentName">Not Selected</strong>
+          <div class="mini-note" id="currentFeeStudentRoll">Roll: -</div>
+        </div>
+        <div class="info-card">
+          <span>Payment Status</span>
+          <strong id="feeStatusText">Not Selected</strong>
+          <div class="mini-note" id="feeStatusNote">Select a student to view fee status.</div>
+        </div>
+        <div class="info-card">
+          <span>Total Transactions</span>
+          <strong id="feeTransactionCount">0</strong>
+          <div class="mini-note">Saved in local storage.</div>
+        </div>
+      </div>
+
+      <div class="table-box">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Receipt No</th>
+                <th>Date</th>
+                <th>Mode</th>
+                <th>Amount Paid</th>
+                <th>Total Fee</th>
+                <th>Total Paid</th>
+                <th>Due</th>
+                <th>Status</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="feeTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  EduTrack – Student Management System | Web Technologies Based Mini Project
+</footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
