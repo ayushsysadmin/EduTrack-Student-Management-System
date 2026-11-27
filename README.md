@@ -115,10 +115,6 @@ Found a problem or have a suggestion? Please open an issue in the **Issues** tab
 
 ---
 
-## Author
-
-Made as a Web Technologies mini project.
-
 ## License
 
 This project is open source and available under the [MIT License](LICENSE).
